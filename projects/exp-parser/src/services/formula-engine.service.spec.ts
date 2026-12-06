@@ -102,6 +102,32 @@ describe('FormulaEngineService reactive expressions', () => {
     expect(engine.eval("1 !== '1'")).toBe(true);
   });
 
+  it('applies JavaScript loose equality in the direct AST evaluator as well as bytecode', () => {
+    const lexer = new LexerService();
+    const parser = new ParserService();
+    const evaluator = new EvaluatorService();
+    evaluator.setContext({
+      variables: new Map(),
+      entities: new Map(),
+      functions: new Map(),
+      scope: { missing: undefined },
+    });
+
+    const evaluate = (expression: string) => {
+      const tokens = lexer.tokenize(expression);
+      expect(tokens.errors).toEqual([]);
+      const parsed = parser.parse(tokens.tokens);
+      expect(parsed.errors).toEqual([]);
+      expect(parsed.ast).not.toBeNull();
+      return evaluator.evaluate(parsed.ast!);
+    };
+
+    expect(evaluate('true == 1')).toBe(true);
+    expect(evaluate('false == 0')).toBe(true);
+    expect(evaluate('null == missing')).toBe(true);
+    expect(evaluate("1 === '1'")).toBe(false);
+  });
+
   it('check entity refrence', () => {
     const engine = createEngine();
     const form = engine.createReactiveModel({
