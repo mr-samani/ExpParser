@@ -89,9 +89,15 @@ describe('FormulaEngineService reactive expressions', () => {
     expect(engine.validateExpression('x1.').valid).toBe(false);
     expect(() => engine.eval('x1.')).toThrow();
   });
-  it('distinguishes loose and strict equality operators', () => {
+  it('matches JavaScript loose equality while keeping strict equality distinct', () => {
     const engine = createEngine();
     expect(engine.eval("1 == '1'")).toBe(true);
+    expect(engine.eval("1 != '1'")).toBe(false);
+    expect(engine.eval('true == 1')).toBe(true);
+    expect(engine.eval('false == 0')).toBe(true);
+    expect(engine.eval("'' == 0")).toBe(true);
+    expect(engine.eval("'0' == false")).toBe(true);
+    expect(engine.eval('null == missing', { missing: undefined })).toBe(true);
     expect(engine.eval("1 === '1'")).toBe(false);
     expect(engine.eval("1 !== '1'")).toBe(true);
   });

@@ -225,11 +225,11 @@ export class EvaluatorService {
   private power(a: FormulaValue, b: FormulaValue): FormulaValue {
     return typeof a === 'number' && typeof b === 'number' ? Math.pow(a, b) : null;
   }
-  private equals(a: FormulaValue, b: FormulaValue): boolean {
-    if (a === b) return true;
-    if (a === null || b === null) return false;
-    if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-10;
-    return String(a) === String(b);
+  private equals(a: unknown, b: unknown): boolean {
+    // Legacy formulas use JavaScript loose equality for == and !=.
+    // Keep this identical to the archived MathJS equal/unequal overrides.
+    // eslint-disable-next-line eqeqeq
+    return a == b;
   }
   private lessThan(a: FormulaValue, b: FormulaValue): boolean {
     if (typeof a === 'number' && typeof b === 'number') return a < b;

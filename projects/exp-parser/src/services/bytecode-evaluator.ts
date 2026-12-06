@@ -126,11 +126,11 @@ export class BytecodeEvaluator {
       default: throw new Error(`Unknown operator: ${operator}`);
     }
   }
-  private equals(a: FormulaValue, b: FormulaValue): boolean {
-    if (a === b) return true;
-    if (a === null || b === null) return false;
-    if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-10;
-    return String(a) === String(b);
+  private equals(a: unknown, b: unknown): boolean {
+    // Keep bytecode execution aligned with the archived JavaScript loose-equality
+    // override used by the legacy evaluator.
+    // eslint-disable-next-line eqeqeq
+    return a == b;
   }
   private compare(a: FormulaValue, b: FormulaValue, op: '<' | '>'): boolean {
     if (typeof a === 'number' && typeof b === 'number') return op === '<' ? a < b : a > b;
